@@ -31,3 +31,5 @@ thumb
 sketch
 
 # End of https://www.toptal.com/developers/gitignore/api/react
+
+learning/advent-of-code/**/*input*/**/*.txt

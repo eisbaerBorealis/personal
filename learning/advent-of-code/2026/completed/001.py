@@ -24,7 +24,7 @@ def main():
             else:
                 ids[line] = 1
 
-        print("ids:", ids)
+        # print("ids:", ids)
 
         topThree = map(int,sorted(ids, key=ids.get, reverse=True)[:3])
         botThree = map(int,sorted(ids, key=ids.get)[:3])

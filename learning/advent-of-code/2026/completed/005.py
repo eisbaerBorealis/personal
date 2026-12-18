@@ -1,15 +1,13 @@
 import pathlib
 import re
-from itertools import product
-import time
 from datetime import datetime
 
 def main():
     filePath = pathlib.Path(__file__).parent.absolute()
-    fileName = "005-input-sml.txt"
-    # fileName = "005-input.txt"
+    # fileName = "005-input-sml.txt"
+    fileName = "005-input.txt"
 
-    start = time.perf_counter()
+    start = datetime.now()
     print(f"Starting at {datetime.now().strftime("%H:%M:%S")}")
 
     try:
@@ -29,57 +27,59 @@ def main():
 
         print(f"buttons: {buttons}")
 
-        nums1 = set()
-        nums2 = set()
+        sets = {}
 
-        sets = list(product(buttons, repeat=1))
-        sets.extend(list(product(buttons, repeat=2)))
-        sets.extend(list(product(buttons, repeat=3)))
+        for b in buttons:
+            val = evaluateSet([b])
+            if val not in sets:
+                sets[val] = [b]
+
+        # print(f"sets: {sets}")
+
+        prevLen = 0
+        currLen = len(sets)
+
+        safetyCounter = 0
+        while prevLen != currLen:
+            safetyCounter += 1
+            safetyLimit = 15
+            if safetyCounter > safetyLimit:
+                print(f"Safety counter exceeded {safetyLimit} iterations, breaking loop.")
+                break
+            prevLen = currLen
+            newSets = {}
+            for s in sets:
+                for b in buttons:
+                    newSet = sets[s] + [b]
+                    # print(f"  testing set {newSet}")
+                    val = evaluateSet(newSet)
+                    if val <= 9999 and val not in sets and val not in newSets:
+                        newSets[val] = newSet
+                        
+            sets = sets | newSets
+            currLen = len(sets)
+            if prevLen == currLen:
+                print(f"  no new sets found on loop {safetyCounter}, breaking loop.")
+
+        solution1 = 0
+        solution2 = 0
 
         for s in sets:
-            if s[0] == "[bksp]":
-                sets.remove(s)
+            solution2 += int(s)
+            if len(sets[s]) <= 3:
+                solution1 += int(s)
 
-        while len(sets) > 0:
-            s = sets.pop()
-            tempNum = evaluateSet(s)
-
-            # print(f"  tempNum is {tempNum} for set {s}")
-            if tempNum > 9999:
-                # print(f"  tempNum is {tempNum} for set {s}, skipping because > 9999")
-                continue
-
-            if len(s) <= 3:
-                if not tempNum in nums1:
-                    nums1.add(tempNum)
-                    # print(f"  adding {tempNum} to nums1, set is {s}")
-
-            if not tempNum in nums2:
-                nums2.add(tempNum)
-                # print(f"  adding {tempNum} to nums2, set is {s}")
-            
-            # add new buttons to the sets list
-            if len(s) >= 3 and len(s) < 10:
-                for b in buttons:
-                    # if button is \[\d\], s[-2] is \[\d\] and s[-1] is \[bksp\], then skip this button
-                    if len(s) >= 2 and re.fullmatch(r"\[\d\]", b) and re.fullmatch(r"\[\d\]", s[-2]) and s[-1] == "[bksp]":
-                        continue
-                    elif len(s) >= 2 and b == "[bksp]" and s[-2] == "[bksp]" and re.fullmatch(r"\[\*\d\]", s[-1]) :
-                        continue
-                    # make separate copy of s
-                    newSet = list(s)
-                    newSet.append(b)
-                    # print(f"  adding new set: {newSet}")
-                    sets.append(newSet)
-
-        solution1 = sum(nums1)
-        solution2 = sum(nums2)
+            # print(f"  {sets[s]} = {s}")
 
         print("part 1 solution:", solution1)
         print("part 2 solution:", solution2)
 
-        end = time.perf_counter()
-        print(f"Execution time: {(end - start):.4f} seconds")
+        end = datetime.now()
+        totalSeconds = (end - start).total_seconds()
+        if totalSeconds >= 10:
+            print(f"Execution time: {totalSeconds:.0f} seconds")
+        else:
+            print(f"Execution time: {totalSeconds:.4f} seconds")
 
     except FileNotFoundError:
         print("\nError: File not found. Please make sure " + fileName + " is in this program's folder and restart the program.")
